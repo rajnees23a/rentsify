@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { createServiceClient } from "@/lib/supabase/server";
+import { requireEnv, timingSafeEqualHex } from "@/lib/env";
 
 // Razorpay webhook — source of truth for payment status, independent of
 // whether the client's browser stayed open. Configure this URL
@@ -11,11 +12,11 @@ export async function POST(req: Request) {
   const signature = req.headers.get("x-razorpay-signature");
 
   const expected = crypto
-    .createHmac("sha256", process.env.RAZORPAY_WEBHOOK_SECRET!)
+    .createHmac("sha256", requireEnv("RAZORPAY_WEBHOOK_SECRET"))
     .update(rawBody)
     .digest("hex");
 
-  if (!signature || signature !== expected) {
+  if (!signature || !timingSafeEqualHex(signature, expected)) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 

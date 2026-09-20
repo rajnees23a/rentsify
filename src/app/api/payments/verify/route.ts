@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { canTransition } from "@/lib/requestStateMachine";
+import { requireEnv, timingSafeEqualHex } from "@/lib/env";
 
 // Called client-side right after Razorpay Checkout succeeds, to reflect the
 // payment immediately. The webhook (below) is the source of truth in case
@@ -23,11 +24,11 @@ export async function POST(req: Request) {
   const { requestId, razorpay_order_id, razorpay_payment_id, razorpay_signature } = await req.json();
 
   const expected = crypto
-    .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET!)
+    .createHmac("sha256", requireEnv("RAZORPAY_KEY_SECRET"))
     .update(`${razorpay_order_id}|${razorpay_payment_id}`)
     .digest("hex");
 
-  if (expected !== razorpay_signature) {
+  if (!razorpay_signature || !timingSafeEqualHex(expected, razorpay_signature)) {
     return NextResponse.json({ error: "Signature mismatch" }, { status: 400 });
   }
 
