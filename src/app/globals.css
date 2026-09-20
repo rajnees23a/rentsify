@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  color: #14161b;
+  background: #fafafa;
+  font-feature-settings: "ss01" on;
+}
+
+/* Buttons — bold, pill-shaped, confident */
+.btn {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-3 text-sm font-semibold transition-all disabled:opacity-50 disabled:pointer-events-none;
+}
+.btn-primary {
+  @apply btn bg-brand-500 text-white shadow-[0_4px_14px_rgba(250,90,21,0.35)] hover:bg-brand-600 hover:shadow-[0_6px_18px_rgba(250,90,21,0.45)] active:scale-[0.98];
+}
+.btn-secondary {
+  @apply btn bg-white text-ink-900 border border-ink-100 hover:border-ink-200 hover:bg-ink-50;
+}
+.btn-danger {
+  @apply btn bg-red-600 text-white hover:bg-red-700;
+}
+.btn-dark {
+  @apply btn bg-ink-900 text-white hover:bg-ink-800;
+}
+
+.input {
+  @apply w-full rounded-2xl border border-ink-100 px-4 py-3 text-sm outline-none transition-colors focus:border-brand-400 focus:ring-2 focus:ring-brand-100;
+}
+
+.card {
+  @apply rounded-3xl border border-ink-100 bg-white;
+}
+
+/* Dark product card, à la modern marketplace listings */
+.card-dark {
+  @apply rounded-3xl bg-ink-900 text-white overflow-hidden relative;
+}
+
+.pill-badge {
+  @apply inline-flex items-center rounded-full bg-white/90 backdrop-blur px-3 py-1 text-xs font-semibold text-ink-900 shadow-sm;
+}
+
+.chip {
+  @apply px-4 py-2 rounded-full text-sm font-medium border whitespace-nowrap transition-colors;
+}
+.chip-active {
+  @apply chip bg-brand-50 text-brand-600 border-brand-200;
+}
+.chip-inactive {
+  @apply chip border-ink-100 text-ink-600 hover:border-ink-300 hover:text-ink-900;
+}
+
+/* Lets a horizontally-scrollable row (category chips, etc.) keep native
+   touch/wheel scrolling and swipe on mobile without painting a visible
+   desktop-style scrollbar track underneath it -- that scrollbar read as a
+   raw, unfinished "browser default" element rather than an intentional
+   marketplace nav strip. */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.highlight-box {
+  @apply bg-brand-500 text-white px-3 py-0.5 rounded-lg;
+}
+
+/* Login <-> Signup crossfade on the shared auth card. The reduced-motion
+   rule below collapses this to effectively instant automatically. */
+.authcard-fade {
+  animation: authcard-in 220ms ease-out;
+}
+@keyframes authcard-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Bottom-nav "+" action sheet: backdrop cross-fades in while the sheet
+   itself both fades and gently rises, matching the site's other premium/fast
+   transitions (see .authcard-fade above) rather than a bouncy sheet-drawer
+   feel. prefers-reduced-motion already collapses all of this to ~0ms via the
+   global rule below -- no separate reduced-motion handling needed here. */
+.sheet-backdrop {
+  transition: opacity 220ms ease-out;
+}
+.sheet-content {
+  transition: opacity 220ms ease-out, transform 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Floating pill navbar */
+.nav-shell {
+  @apply sticky top-3 z-20 mx-auto max-w-6xl px-3;
+}
+.nav-pill {
+  @apply flex items-center justify-between rounded-full border border-ink-100 bg-white/90 backdrop-blur-md shadow-[0_2px_20px_rgba(16,17,23,0.06)] px-5 h-16;
+}
