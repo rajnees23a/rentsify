@@ -47,7 +47,7 @@ each one says exactly who needs to do what.
 
 ## Security scan (repo-wide, this pass)
 
-- [x] No `/api/dev/*` route exists — confirmed removed, not merely stubbed
+- [x] No `/api/dev/*` route exists — `src/app/api/dev/confirm-link` was found still present during the Vercel build (it had already been neutralized to return 410, so it was not an active security hole, but this checklist previously and incorrectly claimed it was removed). It was deleted on 2026-09-20 (`git rm -r src/app/api/dev`) and confirmed gone.
 - [x] No `NODE_ENV === 'development'` bypass, mock-auth, fake-payment, or debug endpoint found anywhere in `src/`
 - [x] No secret ever appears in a log/console statement or an error response (checked payment + auth routes)
 - [x] No overly permissive CORS configuration present (no custom CORS headers set at all — Next.js default same-origin applies)

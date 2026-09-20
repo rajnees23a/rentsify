@@ -1,5 +1,10 @@
+import { Suspense } from "react";
 import AuthCard from "@/components/AuthCard";
 
 export default function SignupPage() {
-  return <AuthCard initialMode="signup" />;
+  return (
+    <Suspense fallback={null}>
+      <AuthCard initialMode="signup" />
+    </Suspense>
+  );
 }
