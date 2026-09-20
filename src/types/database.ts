@@ -1,11 +1,13 @@
 export type PriceUnit = "hour" | "day" | "week" | "month";
 
+// Launch business model: Rentsify does not process rental payments, so
+// there is deliberately no "paid" status. See src/lib/requestStateMachine.ts
+// for the full transition table this type must stay in sync with.
 export type RequestStatus =
   | "pending"
   | "accepted"
   | "declined"
   | "agreement_signed"
-  | "paid"
   | "active"
   | "completed"
   | "cancelled";
@@ -93,17 +95,6 @@ export interface Agreement {
   owner_signed_name: string | null;
   renter_signed_at: string | null;
   renter_signed_name: string | null;
-  created_at: string;
-}
-
-export interface Payment {
-  id: string;
-  request_id: string;
-  razorpay_order_id: string;
-  razorpay_payment_id: string | null;
-  amount: number;
-  currency: string;
-  status: "created" | "paid" | "failed" | "refunded";
   created_at: string;
 }
 

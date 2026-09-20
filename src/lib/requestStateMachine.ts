@@ -4,6 +4,14 @@ import type { RequestStatus } from "@/types/database";
 // (owner or renter) is allowed to trigger each one. Every server route that
 // changes a rental_request's status must go through canTransition() below --
 // never write `status` directly without checking this table first.
+//
+// Launch business model: Rentsify does NOT process rental payments. The
+// renter and owner arrange payment (and any deposit) directly between
+// themselves, outside the app. There is deliberately no "paid" status and
+// no payment-dependent transition anywhere in this table. Payment is a
+// separate, future phase and must never be reintroduced here without a
+// conscious decision (see requestStateMachine.test.ts's full-matrix test,
+// which will fail loudly if this table is ever widened silently).
 
 type Actor = "owner" | "renter" | "system";
 
@@ -24,12 +32,10 @@ const TRANSITIONS: Record<RequestStatus, Transition[]> = {
   ],
   declined: [],
   agreement_signed: [
-    { to: "paid", allowedActors: ["system"] }, // set by payment webhook only
+    // Owner confirms handover once the item has actually changed hands.
+    // No payment step sits between "both signed" and "active" at launch.
+    { to: "active", allowedActors: ["owner", "system"] },
     { to: "cancelled", allowedActors: ["renter", "owner"] },
-  ],
-  paid: [
-    { to: "active", allowedActors: ["system", "owner"] }, // handover happened
-    { to: "cancelled", allowedActors: ["owner"] }, // refund flow, rare
   ],
   active: [{ to: "completed", allowedActors: ["renter", "owner"] }],
   completed: [],

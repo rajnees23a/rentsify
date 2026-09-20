@@ -4,10 +4,11 @@ import RequestStatusBadge from "@/components/RequestStatusBadge";
 import OwnerActions from "@/components/OwnerActions";
 import ChatWindow from "@/components/ChatWindow";
 import AgreementPanel from "@/components/AgreementPanel";
-import PaymentPanel from "@/components/PaymentPanel";
+import RentalAmountNotice from "@/components/RentalAmountNotice";
 import ReviewPanel from "@/components/ReviewPanel";
 import CompleteRentalButton from "@/components/CompleteRentalButton";
 import ConfirmHandoverButton from "@/components/ConfirmHandoverButton";
+import CancelRequestButton from "@/components/CancelRequestButton";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export default async function RequestDetailPage({ params }: { params: { id: stri
     .from("rental_requests")
     .select(
       `*, listing:listings(*), renter:profiles!rental_requests_renter_id_fkey(*),
-       owner:profiles!rental_requests_owner_id_fkey(*)`
+      owner:profiles!rental_requests_owner_id_fkey(*)`
     )
     .eq("id", params.id)
     .single();
@@ -78,7 +79,15 @@ export default async function RequestDetailPage({ params }: { params: { id: stri
         <OwnerActions requestId={request.id} />
       )}
 
-      {["accepted", "agreement_signed", "paid", "active", "completed"].includes(request.status) && (
+      {/* The owner already has Accept/Decline while pending, so cancellation
+          here is only offered to the renter -- once the request has moved
+          past pending, either party can call it off. */}
+      {((request.status === "pending" && !isOwner) ||
+        ["accepted", "agreement_signed"].includes(request.status)) && (
+        <CancelRequestButton requestId={request.id} />
+      )}
+
+      {["accepted", "agreement_signed", "active", "completed"].includes(request.status) && (
         <AgreementPanel
           requestId={request.id}
           agreement={agreement ?? null}
@@ -88,19 +97,14 @@ export default async function RequestDetailPage({ params }: { params: { id: stri
         />
       )}
 
-      {["agreement_signed", "paid", "active", "completed"].includes(request.status) &&
-        !isOwner && (
-          <PaymentPanel
-            requestId={request.id}
-            amount={Number(request.total_amount) + Number(request.deposit_amount)}
-            alreadyPaid={["paid", "active", "completed"].includes(request.status)}
-            prefillName={request.renter?.full_name ?? undefined}
-            prefillEmail={user.email ?? undefined}
-            prefillContact={request.renter?.phone ?? undefined}
-          />
-        )}
+      {["accepted", "agreement_signed", "active", "completed"].includes(request.status) && (
+        <RentalAmountNotice
+          totalAmount={Number(request.total_amount)}
+          depositAmount={Number(request.deposit_amount)}
+        />
+      )}
 
-      {isOwner && request.status === "paid" && (
+      {isOwner && request.status === "agreement_signed" && (
         <ConfirmHandoverButton requestId={request.id} />
       )}
 

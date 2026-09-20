@@ -212,8 +212,8 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
               },
               {
                 icon: <ShieldCheckIcon className="w-5 h-5" />,
-                title: "Pay & pick up",
-                body: "Pay securely, then hand-off is confirmed by the owner — your deposit is protected until the return.",
+                title: "Coordinate & pick up",
+                body: "Arrange payment and pickup directly with the owner, then handover is confirmed right in the app.",
               },
             ]}
           />
@@ -268,7 +268,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
           </h2>
           <p className="text-ink-500 mt-3 max-w-md leading-relaxed">
             You set the price, the dates, and the deposit. Every rental is backed by a signed
-            agreement before any money changes hands.
+            agreement before you hand anything over.
           </p>
           <Link href="/listings/new" className="btn-primary mt-6 inline-flex items-center gap-2">
             List your item <ArrowRightIcon className="w-4 h-4" />
@@ -291,7 +291,7 @@ export default async function HomePage({ searchParams }: { searchParams: SearchP
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
             {[
               { icon: ShieldCheckIcon, title: "Verified profiles", body: "ID verification badges let you see who you're renting with." },
-              { icon: WalletIcon, title: "Secure payments", body: "Payments and deposits are handled through Razorpay, not cash in hand." },
+              { icon: WalletIcon, title: "Direct, coordinated payment", body: "You arrange payment and any deposit directly with the other party — Rentsify never holds your money." },
               { icon: HandshakeIcon, title: "Signed agreements", body: "Every booking includes a lightweight rental agreement both sides accept." },
               { icon: StarIcon, title: "Real ratings", body: "Trust scores are built from real reviews after completed rentals." },
             ].map((item, i) => (

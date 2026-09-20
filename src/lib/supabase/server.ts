@@ -32,7 +32,9 @@ export function createClient() {
 }
 
 // Service-role client — bypasses RLS. Only ever use inside API routes / server code
-// for privileged operations (e.g. writing payment status from a webhook).
+// for privileged operations the signed-in user isn't allowed to perform directly
+// (e.g. writing an agreement signature, or moving a rental_request through a
+// state-machine transition once canTransition() has authorized it).
 export function createServiceClient() {
   const { createClient: createSupabaseClient } = require("@supabase/supabase-js");
   return createSupabaseClient(
