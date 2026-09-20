@@ -12,6 +12,8 @@
 // components, lib/supabase/server.ts). Never import it from a "use client"
 // file or anything that ends up in the browser bundle.
 
+import crypto from "crypto";
+
 /** Reads a required server-side env var, throwing a clear (value-free) error if missing. */
 export function requireEnv(name: string): string {
   const value = process.env[name];
@@ -76,8 +78,6 @@ export function timingSafeEqualHex(a: string, b: string): boolean {
     const bufA = Buffer.from(a, "hex");
     const bufB = Buffer.from(b, "hex");
     if (bufA.length !== bufB.length || bufA.length === 0) return false;
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const crypto = require("crypto");
     return crypto.timingSafeEqual(bufA, bufB);
   } catch {
     return false;
