@@ -1,18 +1,23 @@
 # Rentsify — peer-to-peer rental marketplace
 
 A web app for renting everyday items (cameras, tools, party gear, etc.) between
-people nearby — listings, rental requests, in-app chat, digital agreements,
-and payments. Built to the same *concept* as sites like Rentic, with its own
-name, design and codebase — not a copy of anyone's UI or code.
+people nearby — listings, rental requests, in-app chat, and digital agreements.
+Built to the same *concept* as sites like Rentic, with its own name, design and
+codebase — not a copy of anyone's UI or code.
 
 Built API-first (Next.js Route Handlers) so a future mobile app can call the
 same backend.
+
+**Launch business model:** Rentsify is a marketplace and coordination layer
+only. It does not process rental payments, commissions, or security
+deposits at launch — the renter and owner arrange payment directly between
+themselves once a request is accepted and signed. Platform payments
+(Razorpay or otherwise) are a separate, future phase.
 
 ## Stack
 
 - **Next.js 14** (App Router, TypeScript, Tailwind) — web frontend + API routes
 - **Supabase** — Postgres database, auth, file storage, realtime chat
-- **Razorpay** — payments (test mode by default)
 - **pdf-lib** — generates the digital rental agreement PDF
 
 ## 1. Install dependencies
@@ -31,23 +36,15 @@ npm install
 4. In **Project Settings → API**, copy your Project URL, `anon` key, and
    `service_role` key.
 
-## 3. Set up Razorpay
+## 3. Environment variables
 
-1. Sign up at [razorpay.com](https://razorpay.com) and grab your **test mode**
-   API Key ID / Secret from **Settings → API Keys**.
-2. Once you have a live domain, add a webhook at
-   `https://yourdomain.com/api/payments/webhook` subscribed to the
-   `payment.captured` event, and copy its signing secret.
-
-## 4. Environment variables
-
-Copy `.env.example` to `.env.local` and fill in the values from steps 2–3:
+Copy `.env.example` to `.env.local` and fill in the values from step 2:
 
 ```bash
 cp .env.example .env.local
 ```
 
-## 5. Run it
+## 4. Run it
 
 ```bash
 npm run dev
@@ -66,15 +63,19 @@ Open [http://localhost:3000](http://localhost:3000).
    in-app e-signature — not a certified/legal digital signature (Aadhaar
    eSign, DSC). Swap in a licensed e-sign provider (e.g. Leegality, Digio) in
    `src/lib/agreement.ts` and the sign route before relying on it legally.
-6. **Payment** — once both have signed, the renter pays via Razorpay Checkout.
-7. **Complete & review** — the owner marks the rental completed once the item
-   is returned; both sides can leave a star rating, which rolls up into a
-   trust score on each profile.
+6. **Handover** — once both have signed, the renter and owner arrange
+   payment, any deposit, and pickup/delivery directly between themselves.
+   The owner then confirms handover in-app, which moves the request to
+   "active".
+7. **Complete & review** — the owner or renter marks the rental completed
+   once the item is returned; both sides can leave a star rating, which
+   rolls up into a trust score on each profile.
 
 ## What's stubbed vs. production-ready
 
-- **Payments**: wired to Razorpay's real API in test mode. Going live needs
-  your verified business account and switching to live keys.
+- **Payments**: intentionally out of scope for launch — see "Launch business
+  model" above. Introducing platform payments later is a separate, future
+  phase, not something this codebase currently does.
 - **Digital signature**: functional but legally lightweight (see above).
 - **ID/phone verification**: the `is_id_verified` / `is_phone_verified` fields
   exist on profiles but nothing sets them yet — hook up an OTP provider
@@ -91,14 +92,14 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```
 src/
-  app/                 Pages and API routes (Next.js App Router)
-    api/                 payments, agreements — server-only logic
-    listings/            browse, post, view a listing
-    requests/            rental request detail: chat, agreement, payment
-    profile/[id]/        public profile + reviews
-  components/          Reusable client components
-  lib/                 Supabase clients, Razorpay helper, PDF generator
-  types/               Shared TypeScript types
+  app/            Pages and API routes (Next.js App Router)
+    api/          agreements, requests — server-only logic
+    listings/     browse, post, view a listing
+    requests/     rental request detail: chat, agreement, handover
+    profile/[id]/ public profile + reviews
+  components/     Reusable client components
+  lib/            Supabase clients, PDF generator
+  types/          Shared TypeScript types
 supabase/
-  schema.sql           Full database schema + RLS policies
+  schema.sql      Full database schema + RLS policies
 ```

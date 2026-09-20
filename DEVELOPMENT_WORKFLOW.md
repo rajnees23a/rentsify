@@ -11,7 +11,7 @@ No untested code should reach production.
 | `develop` | Staging / integration. Every finished feature merges here first. | Vercel Preview/Staging deployment |
 | `feature/*` | One unit of new work, e.g. `feature/homepage-search`. Branches off `develop`, PRs back into `develop`. | Vercel Preview (per-PR URL) |
 | `fix/*` | A normal bug fix, e.g. `fix/mobile-nav`. Same flow as `feature/*`. | Vercel Preview |
-| `hotfix/*` | Urgent production fix, e.g. `hotfix/payment-verification`. Branches off `main`, PRs into `main`, then back-merged into `develop`. | Vercel Preview → Production |
+| `hotfix/*` | Urgent production fix, e.g. `hotfix/agreement-signing-bug`. Branches off `main`, PRs into `main`, then back-merged into `develop`. | Vercel Preview → Production |
 
 ```
 feature/homepage-search ──PR──► develop ──CI──► (staging deploy) ──manual check──► PR ──► main ──► production
@@ -21,7 +21,7 @@ feature/homepage-search ──PR──► develop ──CI──► (staging dep
 
 - `feature/*` / `fix/*` → PR → `develop`
 - `develop` → PR → `main`
-- Every PR runs `.github/workflows/ci.yml` (install → lint → typecheck → build). A red CI run blocks merge once branch protection is turned on (see below — this needs to be configured once in GitHub's repo settings; see PRODUCTION_CHECKLIST.md).
+- Every PR runs `.github/workflows/ci.yml` (install → lint → typecheck → test → build). A red CI run blocks merge once branch protection is turned on (see below — this needs to be configured once in GitHub's repo settings; see PRODUCTION_CHECKLIST.md).
 
 ## Environment variables
 
@@ -32,12 +32,13 @@ Three separate sets of values for the same variable names — never share a valu
 | `NEXT_PUBLIC_SUPABASE_URL` | Public | dev Supabase project | staging Supabase project | production Supabase project |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | " | " | " |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Server-only** | " | " | " |
-| `RAZORPAY_KEY_ID` / `NEXT_PUBLIC_RAZORPAY_KEY_ID` | ID is public, secret is not | Razorpay **test** mode | Razorpay **test** mode | Razorpay **live** mode |
-| `RAZORPAY_KEY_SECRET` | **Server-only** | test secret | test secret | live secret |
-| `RAZORPAY_WEBHOOK_SECRET` | **Server-only** | test webhook | test webhook | live webhook |
 | `NEXT_PUBLIC_SITE_URL` | Public | `http://localhost:3000` | staging preview URL | `https://rentsify.in` |
 
-Rule: nothing with a real secret ever goes in a `NEXT_PUBLIC_*` name (that prefix is inlined into the client JS bundle by Next.js). `src/lib/env.ts` centralizes which vars are required and throws a clear `Missing required environment variable: X` error — never the value — if one is absent, instead of a confusing failure deep inside the Supabase/Razorpay SDK.
+Rentsify does not process rental payments at launch, so there are no
+Razorpay/payment environment variables to manage here. If a future phase
+reintroduces platform payments, its env vars belong back in this table.
+
+Rule: nothing with a real secret ever goes in a `NEXT_PUBLIC_*` name (that prefix is inlined into the client JS bundle by Next.js). `src/lib/env.ts` centralizes which vars are required and throws a clear `Missing required environment variable: X` error — never the value — if one is absent, instead of a confusing failure deep inside the Supabase SDK.
 
 Local secrets live in `.env.local`, which is git-ignored (verified in `.gitignore`). Staging and production secrets are configured directly in the Vercel dashboard, per-environment (Vercel supports separate values for Production vs. Preview) — never committed to git, never pasted into chat.
 
@@ -51,11 +52,12 @@ A migration that does `DROP COLUMN`, `DROP TABLE`, deletes data, or changes a co
 
 ## Testing
 
-There are currently **no automated tests** in this repository (no `*.test.*`, `*.spec.*`, or `e2e/` files exist — verified, not assumed). `ci.yml` therefore only runs lint + typecheck + build. When tests are added:
+Unit tests exist for the business-critical pure logic (`src/lib/*.test.ts`, run with `npm test`) — the rental request state machine chief among them. `ci.yml` runs lint → typecheck → unit tests → build on every PR.
 
-- **Unit/integration** — colocate as `*.test.ts` next to the code, or under `src/__tests__/`. Add a `"test": "vitest run"` (or Jest) script and a matching CI step.
-- **E2E** — a `e2e/` directory with Playwright, pointed at a dedicated **staging/test** Supabase project and Razorpay **test** mode. Never point E2E at the production database.
-- The security-relevant behaviors worth testing first (per the existing hardening migration and payment routes): price/amount tampering, unauthorized owner actions, forged payment signature, cross-user data access, overlapping bookings, duplicate reviews.
+There is currently no integration/E2E test layer (see `tests/README.md` for why: a second, isolated Supabase project is a prerequisite, not something that can be worked around). When that layer is added:
+
+- **E2E** — a `e2e/` directory with Playwright, pointed at a dedicated **staging/test** Supabase project. Never point E2E at the production database.
+- The security-relevant behaviors worth testing first: unauthorized owner/renter actions, forged agreement signatures, cross-user data access, overlapping bookings, duplicate reviews, client-side price tampering.
 
 ## Rollback
 

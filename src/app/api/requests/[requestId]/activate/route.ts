@@ -3,13 +3,10 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { canTransition } from "@/lib/requestStateMachine";
 
 // Owner confirms the item has actually been handed over to the renter,
-// moving a paid request into "active". This step exists because the state
-// machine treats "paid" and "active" as distinct (a rental can be paid for
-// before pickup day, or a payment could complete but the handover fall
-// through) -- without this route there was no way for a request to ever
-// leave "paid", which meant /complete (paid -> completed is not a legal
-// transition) always failed with a 400 for every paid rental. Same
-// re-read-from-DB + canTransition + service-role-write pattern as
+// moving a signed request into "active". Rentsify does not process rental
+// payments at launch, so this is the only gate between "both parties signed
+// the agreement" and "active" -- there is no payment step in between.
+// Same re-read-from-DB + canTransition + service-role-write pattern as
 // respond/route.ts and complete/route.ts.
 export async function POST(_req: Request, { params }: { params: { requestId: string } }) {
   const supabase = createClient();

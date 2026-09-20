@@ -80,7 +80,8 @@ export default function AgreementPanel({ requestId, agreement, isOwner, currentU
       {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
       {bothSigned && (
         <p className="text-xs text-neutral-500 mt-2">
-          Both parties have signed. The renter can now proceed to payment.
+          Both parties have signed. Once you&apos;ve arranged payment and pickup directly with each
+          other, the owner can confirm handover below.
         </p>
       )}
     </div>

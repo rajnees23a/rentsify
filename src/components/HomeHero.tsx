@@ -163,7 +163,7 @@ export default function HomeHero({
           >
             {[
               { icon: ShieldCheckIcon, label: "Verified owners", sub: "Real people, real trust" },
-              { icon: WalletIcon, label: "Safe & secure", sub: "Protected payments" },
+              { icon: WalletIcon, label: "Safe & secure", sub: "Verified profiles, signed agreements" },
               { icon: HandshakeIcon, label: "Local & nearby", sub: "Save time and money" },
             ].map((t) => (
               <div key={t.label} className="flex items-center gap-2">
